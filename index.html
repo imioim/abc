@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>동해시 인터랙티브 투어 가이드 | Donghae Interactive Tour</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body { font-family: 'Pretendard', sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #0284c7; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header / Navigation -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center text-white font-bold text-xl shadow-md">
+          🌊
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-tight text-slate-900">동해시 투어 가이드</h1>
+          <p class="text-xs text-blue-600 font-medium">대중교통 & 뚜벅이 맞춤 추천</p>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-6 font-medium text-sm text-slate-600">
+        <a href="#map-section" class="hover:text-blue-600 transition">관광지 지도</a>
+        <a href="#planner-section" class="hover:text-blue-600 transition">일정 플래너</a>
+        <a href="#cluster-section" class="hover:text-blue-600 transition">도보 추천코스</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-show-gateways" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-100 transition text-slate-700">
+          <i data-lucide="bus" class="w-4 h-4 text-blue-600"></i> 관문 교통 안내
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative bg-gradient-to-r from-blue-900 via-blue-800 to-teal-900 text-white py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto grid md:grid-cols-3 gap-6 items-center">
+      <div class="md:col-span-2 space-y-3">
+        <span class="inline-block px-3 py-1 bg-blue-500/30 border border-blue-400/40 rounded-full text-xs font-medium text-blue-200">
+          ✨ 2026 동해시 스마트 대중교통 여행
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+          에메랄드 바다와 무릉계곡,<br>버스로 완벽하게 즐기다
+        </h2>
+        <p class="text-blue-100 text-sm max-w-xl">
+          KTX 묵호역·동해역 및 버스터미널에서 시내버스로 쉽게 접근 가능한 동해의 대표 관광 명소와 맞춤형 동선 플래너를 경험해 보세요.
+        </p>
+      </div>
+      
+      <!-- Live Status Card -->
+      <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 text-xs space-y-3">
+        <div class="flex items-center justify-between border-b border-white/10 pb-2">
+          <span class="font-bold text-sm text-blue-200 flex items-center gap-1">
+            <i data-lucide="cloud-sun" class="w-4 h-4"></i> 실시간 동해시 정보
+          </span>
+          <span class="text-slate-300">오늘 기준</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-center">
+          <div class="bg-white/5 p-2 rounded-lg">
+            <div class="text-slate-300 text-[10px]">날씨 / 파도</div>
+            <div class="font-semibold text-sm text-white">맑음 ☀️ / 0.8m 🌊</div>
+          </div>
+          <div class="bg-white/5 p-2 rounded-lg">
+            <div class="text-slate-300 text-[10px]">일출 / 일몰</div>
+            <div class="font-semibold text-sm text-amber-300">06:48 / 17:20</div>
+          </div>
+        </div>
+        <div class="bg-blue-950/40 p-2.5 rounded-lg flex items-center gap-2">
+          <i data-lucide="info" class="w-4 h-4 text-teal-300 shrink-0"></i>
+          <span class="text-slate-200 leading-snug">묵호역 ↔ 논골담길 구간은 <strong>11-1번 버스</strong> 또는 도보 12분으로 연계 가능합니다.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Interactive Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 space-y-10">
+
+    <!-- Filter & Map Section -->
+    <section id="map-section" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+        <!-- Travel Mode Filters -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1">이동 수단:</span>
+          <button class="filter-mode-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white shadow-sm transition" data-mode="all">
+            전체 보기
+          </button>
+          <button class="filter-mode-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition flex items-center gap-1" data-mode="transit">
+            🚌 뚜벅이 우수 코스
+          </button>
+          <button class="filter-mode-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition flex items-center gap-1" data-mode="car">
+            🚗 드라이브 코스
+          </button>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 custom-scrollbar">
+          <button class="filter-cat-btn active px-3 py-1 rounded-lg text-xs font-medium bg-slate-800 text-white" data-cat="all">전체</button>
+          <button class="filter-cat-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200" data-cat="ocean">🌊 바다·일출</button>
+          <button class="filter-cat-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200" data-cat="nature">⛰️ 숲·계곡</button>
+          <button class="filter-cat-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200" data-cat="retro">📸 감성·문화</button>
+          <button class="filter-cat-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200" data-cat="cave">🦇 동굴·탐험</button>
+        </div>
+      </div>
+
+      <!-- Map & List Layout -->
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Interactive Canvas Map -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 relative overflow-hidden flex flex-col h-[480px]">
+          <div class="flex items-center justify-between mb-3 z-10">
+            <h3 class="font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="map-pin" class="w-4 h-4 text-blue-600"></i> 동해시 관광 & 대중교통 스마트 지도
+            </h3>
+            <label class="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer bg-slate-100 px-2.5 py-1 rounded-md">
+              <input type="checkbox" id="toggle-bus-layer" class="rounded text-blue-600 focus:ring-blue-500" checked>
+              <span>🚌 버스 노선 레이어 표시</span>
+            </label>
+          </div>
+
+          <!-- SVG Interactive Map Simulation -->
+          <div class="relative flex-1 bg-slate-100 rounded-xl overflow-hidden border border-slate-200" id="map-container">
+            <svg id="interactive-map" class="w-full h-full" viewBox="0 0 600 500">
+              <!-- Background / Sea & Coastline -->
+              <rect width="600" height="500" fill="#f8fafc"/>
+              <!-- Sea area -->
+              <path d="M 380,0 Q 350,150 420,300 T 400,500 L 600,500 L 600,0 Z" fill="#e0f2fe" opacity="0.6"/>
+              
+              <!-- Bus Routes (Layer) -->
+              <g id="bus-routes-layer">
+                <!-- Route 21-1 (Coastal Line) -->
+                <path d="M 410,60 L 400,120 L 390,190 L 410,260 L 420,380 L 410,440" stroke="#0284c7" stroke-width="3" stroke-dasharray="6 4" fill="none" opacity="0.7"/>
+                <text x="430" y="80" fill="#0284c7" font-size="10" font-weight="bold">21-1 (해안선)</text>
+                
+                <!-- Route 111 (Mountain / Inland Line) -->
+                <path d="M 400,120 L 320,180 L 220,220 L 120,340" stroke="#059669" stroke-width="3" stroke-dasharray="6 4" fill="none" opacity="0.7"/>
+                <text x="140" y="320" fill="#059669" font-size="10" font-weight="bold">111 (무릉계곡)</text>
+              </g>
+
+              <!-- Main Hub Markers -->
+              <g id="hubs-layer">
+                <!-- Mukho Station -->
+                <circle cx="400" cy="120" r="7" fill="#1e293b"/>
+                <text x="412" y="124" fill="#1e293b" font-size="11" font-weight="bold">🚆 KTX 묵호역</text>
+                
+                <!-- Donghae Terminal -->
+                <circle cx="320" cy="180" r="7" fill="#1e293b"/>
+                <text x="240" y="175" fill="#1e293b" font-size="11" font-weight="bold">🚌 동해버스터미널</text>
+              </g>
+
+              <!-- Dynamic Interactive Spots -->
+              <g id="spots-layer"></g>
+            </svg>
+
+            <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow border border-slate-200 text-[11px] space-y-1">
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> 뚜벅이 용이 (배차 ≤20분)</div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> 대중교통 주의 (시간표 사전확인)</div>
+              <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-slate-800"></span> 주요 교통 관문</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Spot Cards List -->
+        <div class="lg:col-span-5 space-y-3 h-[480px] overflow-y-auto pr-1 custom-scrollbar" id="spot-list-container">
+          <!-- Dynamically Rendered Cards -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Route Builder Section -->
+    <section id="planner-section" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+        <div>
+          <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="route" class="w-6 h-6 text-blue-600"></i> 스마트 일정 플래너 (Route Builder)
+          </h3>
+          <p class="text-xs text-slate-500 mt-1">원하는 관광지를 담으면 대중교통 vs 택시 이동 소요 시간과 요금을 자동으로 비교 계산해 드립니다.</p>
+        </div>
+        
+        <div class="flex items-center gap-2">
+          <button id="btn-clear-planner" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-100 text-slate-600 transition">
+            초기화
+          </button>
+          <button id="btn-share-planner" class="px-4 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> 일정 공유하기
+          </button>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-12 gap-6">
+        <!-- Selected Items Route Timeline -->
+        <div class="md:col-span-7 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+          <h4 class="font-bold text-sm text-slate-700 flex items-center justify-between">
+            <span>내 일정 목록 (<span id="planner-count">0</span>개 선택)</span>
+            <span class="text-xs font-normal text-blue-600">카드 옆 ➕ 버튼으로 관광지를 담아보세요.</span>
+          </h4>
+
+          <div id="planner-items-container" class="space-y-3">
+            <div id="planner-empty-msg" class="text-center py-10 text-slate-400 space-y-2">
+              <i data-lucide="map-pin-off" class="w-8 h-8 mx-auto text-slate-300"></i>
+              <p class="text-xs">아직 담은 관광지가 없습니다.<br>위 지도나 카드의 [일정에 추가]를 클릭하세요.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total Cost & Transit Calculator Summary -->
+        <div class="md:col-span-5 bg-gradient-to-br from-blue-900 to-slate-900 text-white p-5 rounded-xl flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <h4 class="font-bold text-base text-blue-200 border-b border-blue-800/80 pb-2 flex items-center gap-2">
+              <i data-lucide="calculator" class="w-4 h-4 text-teal-400"></i> 이동 동선 & 비용 견적
+            </h4>
+
+            <div class="space-y-3">
+              <div class="bg-blue-950/60 p-3 rounded-lg border border-blue-800/50 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                  <span class="text-lg">🚌</span>
+                  <div>
+                    <div class="font-semibold text-xs text-blue-100">대중교통 이용 시</div>
+                    <div class="text-[10px] text-slate-300">시내버스 기본 요금 기준</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div id="calc-bus-time" class="font-bold text-sm text-amber-300">약 0분</div>
+                  <div id="calc-bus-fare" class="text-xs text-slate-300">0원 / 인</div>
+                </div>
+              </div>
+
+              <div class="bg-blue-950/60 p-3 rounded-lg border border-blue-800/50 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                  <span class="text-lg">🚕</span>
+                  <div>
+                    <div class="font-semibold text-xs text-blue-100">택시 이용 시</div>
+                    <div class="text-[10px] text-slate-300">예상 택시비 합산</div>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <div id="calc-taxi-time" class="font-bold text-sm text-teal-300">약 0분</div>
+                  <div id="calc-taxi-fare" class="text-xs text-slate-300">0원</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Warning Notice Container -->
+            <div id="planner-warning-box" class="hidden bg-amber-500/20 border border-amber-400/40 p-3 rounded-lg text-xs text-amber-200 space-y-1">
+              <div class="font-bold flex items-center gap-1 text-amber-300">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i> 대중교통 배차 유의 구간 포함
+              </div>
+              <p id="planner-warning-text" class="text-[11px] text-amber-100 leading-tight">
+                무릉계곡 노선은 배차 간격이 다소 길므로 사전에 돌아오는 111번 버스 시간표를 확인하세요.
+              </p>
+            </div>
+          </div>
+
+          <button id="btn-kakaot-mock" class="w-full py-2.5 bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold text-xs rounded-lg transition shadow flex items-center justify-center gap-2">
+            <span>🚕 카카오 T 예상 택시 호출 호출하기 (미러링)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clustered Walking Route Section -->
+    <section id="cluster-section" class="bg-gradient-to-r from-teal-50 to-blue-50 rounded-2xl border border-teal-200/80 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-teal-700 uppercase tracking-wide">Walkable Clusters</span>
+          <h3 class="text-xl font-bold text-slate-900">🚶‍♂️ 묵호 감성 도보 연계 코스 (내려서 다 걸어서 둘러보기)</h3>
+        </div>
+        <span class="bg-teal-600 text-white text-xs px-2.5 py-1 rounded-full font-bold">강력 추천</span>
+      </div>
+
+      <div class="grid md:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2 relative shadow-sm">
+          <div class="text-xs text-blue-600 font-bold">Step 1</div>
+          <h4 class="font-bold text-slate-800">KTX 묵호역 도착</h4>
+          <p class="text-xs text-slate-500">역전 앞 보행로 따라 논골담길 입구로 이동 (도보 10분)</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2 relative shadow-sm">
+          <div class="text-xs text-blue-600 font-bold">Step 2</div>
+          <h4 class="font-bold text-slate-800">논골담길 벽화마을</h4>
+          <p class="text-xs text-slate-500">골목길 감성 벽화 구경 및 묵호등대 전망대 탑승</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2 relative shadow-sm">
+          <div class="text-xs text-blue-600 font-bold">Step 3</div>
+          <h4 class="font-bold text-slate-800">도째비골 스카이밸리</h4>
+          <p class="text-xs text-slate-500">스카이워크 조망 및 해랑전망대 바다 산책</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 space-y-2 relative shadow-sm">
+          <div class="text-xs text-blue-600 font-bold">Step 4</div>
+          <h4 class="font-bold text-slate-800">묵호항 회센터</h4>
+          <p class="text-xs text-slate-500">싱싱한 해산물 식사 후 시내버스 타고 다음 목적지로 이동</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-400 py-8 px-4 border-t border-slate-800 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center text-xs gap-4">
+      <div>
+        <p class="font-bold text-white mb-1">동해시 인터랙티브 투어 가이드 Platform</p>
+        <p>본 사이트는 동해시의 주요 관광 자원과 대중교통 이동 동선을 소개하는 가이드 웹입니다.</p>
+      </div>
+      <div class="text-slate-500">
+        © 2026 Donghae Interactive Tour. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: Gateway Info -->
+  <div id="modal-gateway" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+          <i data-lucide="bus" class="w-5 h-5 text-blue-600"></i> 동해시 관문 교통 안내
+        </h3>
+        <button class="btn-close-modal text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      
+      <div class="space-y-3 text-xs text-slate-600">
+        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+          <div class="font-bold text-slate-800 mb-1">🚆 KTX 묵호역 / 동해역</div>
+          <p>서울(청량리/서울역)에서 KTX-이음 직통 운행. 묵호역은 묵호항·논골담길이 가까우며, 동해역은 삼척 및 추암 방면 이동이 용이합니다.</p>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-lg border border-slate-200">
+          <div class="font-bold text-slate-800 mb-1">🚌 동해종합버스터미널 (천곡동)</div>
+          <p>시내 중심가에 위치해 있으며, 시내 거의 모든 버스 노선(21-1, 111, 32-1 등)이 경유하는 대중교통의 중심지입니다.</p>
+        </div>
+      </div>
+
+      <button class="btn-close-modal w-full py-2 bg-slate-800 text-white rounded-lg font-bold text-xs">닫기</button>
+    </div>
+  </div>
+
+  <!-- Modal: Share Info -->
+  <div id="modal-share" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl text-center">
+      <h3 class="font-bold text-slate-900 text-base">내 동해 여행 일정 공유</h3>
+      <p class="text-xs text-slate-500">선택하신 일정이 카카오톡 링크 및 QR코드 정보로 생성되었습니다.</p>
+      
+      <div class="bg-slate-100 p-6 rounded-xl flex items-center justify-center">
+        <div class="w-32 h-32 bg-slate-800 text-white rounded-lg flex flex-col items-center justify-center text-xs space-y-1">
+          <i data-lucide="qr-code" class="w-12 h-12"></i>
+          <span>QR CODE MOCK</span>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button id="btn-copy-url" class="flex-1 py-2 border border-slate-300 text-slate-700 font-bold text-xs rounded-lg hover:bg-slate-50">링크 복사</button>
+        <button class="btn-close-modal flex-1 py-2 bg-blue-600 text-white font-bold text-xs rounded-lg hover:bg-blue-700">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Logic -->
+  <script>
+    // Spots Data
+    const spotsData = [
+      {
+        id: 'chuam',
+        name: '추암 촛대바위 & 출렁다리',
+        category: 'ocean',
+        mode: 'transit',
+        tag: '일출명소',
+        coord: { x: 420, y: 440 },
+        busInfo: '시내버스 21-1, 61번 (정류장: 추암해변입구)',
+        interval: '배차 약 25분',
+        hubAccess: '동해역에서 버스로 15분 소요',
+        taxiFare: '약 7,500원',
+        transitEase: '우수 (정류장 도보 3분)',
+        desc: '애국가 첫 소름 돋는 일출 배경이자 전설을 간직한 기암괴석 촛대바위와 해상 출렁다리.',
+        warning: null,
+        timeBus: 25,
+        timeTaxi: 15
+      },
+      {
+        id: 'mureung',
+        name: '무릉계곡 & 용추폭포',
+        category: 'nature',
+        mode: 'car',
+        tag: '무릉도원',
+        coord: { x: 120, y: 340 },
+        busInfo: '시내버스 111번 (정류장: 무릉계곡 종점)',
+        interval: '배차 약 45~60분 (사전 확인 필수)',
+        hubAccess: '동해터미널에서 버스로 35분 소요',
+        taxiFare: '약 16,000원',
+        transitEase: '주의 (배차 간격 큼)',
+        desc: '신선이 놀았다는 무릉도원의 비경. 삼화사와 베틀바위 산성길, 맑은 계곡물이 어우러진 힐링 명소.',
+        warning: '무릉계곡 노선(111번)은 배차 간격이 다소 길므로 돌아오는 막차 시간표(18:20)를 미리 확인하세요.',
+        timeBus: 45,
+        timeTaxi: 25
+      },
+      {
+        id: 'nongol',
+        name: '묵호 논골담길 & 등대',
+        category: 'retro',
+        mode: 'transit',
+        tag: '감성골목',
+        coord: { x: 410, y: 90 },
+        busInfo: '시내버스 11-1, 21-1번 (정류장: 묵호항/논골담길)',
+        interval: '배차 약 15분',
+        hubAccess: 'KTX 묵호역에서 도보 12분 또는 버스 5분',
+        taxiFare: '약 4,500원 (기본요금 거리)',
+        transitEase: '최우수 (도보 연계 가능)',
+        desc: '묵호 어촌의 삶과 추억이 담긴 벽화골목. 정상에 위치한 묵호등대에서 내려다보는 시원한 바다 뷰.',
+        warning: null,
+        timeBus: 10,
+        timeTaxi: 5
+      },
+      {
+        id: 'cheongok',
+        name: '천곡황금박쥐동굴',
+        category: 'cave',
+        mode: 'transit',
+        tag: '도심 속 동굴',
+        coord: { x: 340, y: 220 },
+        busInfo: '시내버스 21-1, 32-1번 (정류장: 천곡동굴 앞)',
+        interval: '배차 약 10분',
+        hubAccess: '동해시청에서 도보 5분',
+        taxiFare: '약 4,800원',
+        transitEase: '최우수 (도심 중앙)',
+        desc: '대한민국 유일의 도심 속 천연 동굴. 4억 년 전 형성된 희귀 석순과 황금박쥐 생태를 관람하는 공간.',
+        warning: null,
+        timeBus: 12,
+        timeTaxi: 6
+      },
+      {
+        id: 'dojjaebi',
+        name: '도째비골 스카이밸리',
+        category: 'ocean',
+        mode: 'transit',
+        tag: '액티비티',
+        coord: { x: 420, y: 70 },
+        busInfo: '시내버스 11-1번 (정류장: 도째비골입구)',
+        interval: '배차 약 15분',
+        hubAccess: '묵호역에서 버스 7분',
+        taxiFare: '약 4,500원',
+        transitEase: '최우수',
+        desc: '바다 향해 뻗은 스카이워크전망대와 자이언트 슬라이드, 하늘자전거를 즐기는 명소.',
+        warning: null,
+        timeBus: 12,
+        timeTaxi: 5
+      },
+      {
+        id: 'mangsang',
+        name: '망상해수욕장',
+        category: 'ocean',
+        mode: 'car',
+        tag: '명품백사장',
+        coord: { x: 390, y: 30 },
+        busInfo: '시내버스 91-1번 (정류장: 망상해변)',
+        interval: '배차 약 30분',
+        hubAccess: '동해터미널에서 버스 25분',
+        taxiFare: '약 12,000원',
+        transitEase: '보통',
+        desc: '울창한 송림과 광활한 백사장을 자랑하는 동해안 대표 해수욕장 및 오토캠핑장.',
+        warning: null,
+        timeBus: 30,
+        timeTaxi: 18
+      }
+    ];
+
+    // State Management
+    let currentCatFilter = 'all';
+    let currentModeFilter = 'all';
+    let plannerList = [];
+
+    // Initialize Page
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      renderMapSpots();
+      renderSpotCards();
+
+      // Filter Handlers
+      document.querySelectorAll('.filter-cat-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          document.querySelectorAll('.filter-cat-btn').forEach(b => b.classList.remove('bg-slate-800', 'text-white'));
+          document.querySelectorAll('.filter-cat-btn').forEach(b => b.classList.add('bg-slate-100', 'text-slate-600'));
+          e.target.classList.remove('bg-slate-100', 'text-slate-600');
+          e.target.classList.add('bg-slate-800', 'text-white');
+
+          currentCatFilter = e.target.dataset.cat;
+          updateView();
+        });
+      });
+
+      document.querySelectorAll('.filter-mode-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          document.querySelectorAll('.filter-mode-btn').forEach(b => {
+            b.classList.remove('bg-blue-600', 'text-white');
+            b.classList.add('bg-slate-100', 'text-slate-600');
+          });
+          e.target.classList.remove('bg-slate-100', 'text-slate-600');
+          e.target.classList.add('bg-blue-600', 'text-white');
+
+          currentModeFilter = e.target.dataset.mode;
+          updateView();
+        });
+      });
+
+      // Layer Toggle
+      document.getElementById('toggle-bus-layer').addEventListener('change', (e) => {
+        document.getElementById('bus-routes-layer').style.display = e.target.checked ? 'block' : 'none';
+      });
+
+      // Modals
+      document.getElementById('btn-show-gateways').addEventListener('click', () => {
+        document.getElementById('modal-gateway').classList.remove('hidden');
+      });
+
+      document.querySelectorAll('.btn-close-modal').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('modal-gateway').classList.add('hidden');
+          document.getElementById('modal-share').classList.add('hidden');
+        });
+      });
+
+      document.getElementById('btn-share-planner').addEventListener('click', () => {
+        document.getElementById('modal-share').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-copy-url').addEventListener('click', () => {
+        alert('일정 공유 링크가 클립보드에 복사되었습니다.');
+      });
+
+      document.getElementById('btn-clear-planner').addEventListener('click', () => {
+        plannerList = [];
+        renderPlanner();
+      });
+
+      document.getElementById('btn-kakaot-mock').addEventListener('click', () => {
+        if(plannerList.length === 0) {
+          alert('먼저 일정을 하나 이상 추가해주세요.');
+        } else {
+          alert('카카오 T 연동: 선택하신 목적지로 택시 호출 경로가 전송되었습니다.');
+        }
+      });
+    });
+
+    // Filter Logic
+    function getFilteredSpots() {
+      return spotsData.filter(spot => {
+        const catMatch = currentCatFilter === 'all' || spot.category === currentCatFilter;
+        const modeMatch = currentModeFilter === 'all' || 
+                         (currentModeFilter === 'transit' && spot.mode === 'transit') ||
+                         (currentModeFilter === 'car' && spot.mode === 'car');
+        return catMatch && modeMatch;
+      });
+    }
+
+    function updateView() {
+      renderMapSpots();
+      renderSpotCards();
+    }
+
+    // Render SVG Map Spots
+    function renderMapSpots() {
+      const container = document.getElementById('spots-layer');
+      container.innerHTML = '';
+      const filtered = getFilteredSpots();
+
+      filtered.forEach(spot => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'cursor-pointer group');
+        g.setAttribute('onclick', `selectSpot('${spot.id}')`);
+
+        const isTransit = spot.mode === 'transit';
+        const circleColor = isTransit ? '#0284c7' : '#f59e0b';
+
+        g.innerHTML = `
+          <circle cx="${spot.coord.x}" cy="${spot.coord.y}" r="12" fill="${circleColor}" opacity="0.2" class="animate-ping"/>
+          <circle cx="${spot.coord.x}" cy="${spot.coord.y}" r="8" fill="${circleColor}" stroke="#ffffff" stroke-width="2"/>
+          <text x="${spot.coord.x + 12}" y="${spot.coord.y + 4}" fill="#0f172a" font-size="11" font-weight="bold">${spot.name.split('&')[0]}</text>
+        `;
+        container.appendChild(g);
+      });
+    }
+
+    // Render Cards List
+    function renderSpotCards() {
+      const container = document.getElementById('spot-list-container');
+      container.innerHTML = '';
+      const filtered = getFilteredSpots();
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs">조건에 맞는 관광지가 없습니다.</div>`;
+        return;
+      }
+
+      filtered.forEach(spot => {
+        const card = document.createElement('div');
+        card.className = "bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3 hover:border-blue-400 transition";
+        
+        const inPlanner = plannerList.some(p => p.id === spot.id);
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold text-[10px] mb-1">${spot.tag}</span>
+              <h4 class="font-bold text-slate-900 text-sm">${spot.name}</h4>
+            </div>
+            <button onclick="togglePlannerItem('${spot.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition flex items-center gap-1 ${inPlanner ? 'bg-slate-200 text-slate-700' : 'bg-blue-600 hover:bg-blue-700 text-white'}">
+              ${inPlanner ? '✓ 담김' : '➕ 일정추가'}
+            </button>
+          </div>
+
+          <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">${spot.desc}</p>
+
+          <!-- Transit Info Block -->
+          <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-150 space-y-1.5 text-[11px]">
+            <div class="flex items-center gap-1.5 font-bold text-slate-800">
+              <i data-lucide="bus" class="w-3.5 h-3.5 text-blue-600"></i> ${spot.busInfo}
+            </div>
+            <div class="grid grid-cols-2 gap-1 text-slate-500">
+              <div>⏱️ ${spot.interval}</div>
+              <div>🚕 택시 약 ${spot.taxiFare}</div>
+            </div>
+            <div class="text-teal-700 font-medium">📍 접근성: ${spot.hubAccess}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    // Toggle Item in Planner
+    function togglePlannerItem(id) {
+      const spot = spotsData.find(s => s.id === id);
+      const index = plannerList.findIndex(p => p.id === id);
+      
+      if(index > -1) {
+        plannerList.splice(index, 1);
+      } else {
+        plannerList.push(spot);
+      }
+      renderSpotCards();
+      renderPlanner();
+    }
+
+    // Select Spot from Map Click
+    function selectSpot(id) {
+      const spot = spotsData.find(s => s.id === id);
+      alert(`[${spot.name}]
+
+- 버스: ${spot.busInfo}
+- 주요 관문 접근성: ${spot.hubAccess}
+- 택시 예상비: ${spot.taxiFare}`);
+    }
+
+    // Render Planner State
+    function renderPlanner() {
+      const container = document.getElementById('planner-items-container');
+      const emptyMsg = document.getElementById('planner-empty-msg');
+      const countEl = document.getElementById('planner-count');
+      const warningBox = document.getElementById('planner-warning-box');
+      
+      countEl.innerText = plannerList.length;
+
+      if(plannerList.length === 0) {
+        container.innerHTML = '';
+        container.appendChild(emptyMsg);
+        warningBox.classList.add('hidden');
+        updateCalc(0, 0, 0, 0);
+        return;
+      }
+
+      container.innerHTML = '';
+      let hasWarning = false;
+      let totalBusTime = 0;
+      let totalTaxiTime = 0;
+      let totalTaxiFare = 0;
+
+      plannerList.forEach((item, idx) => {
+        if(item.warning) hasWarning = true;
+        totalBusTime += item.timeBus;
+        totalTaxiTime += item.timeTaxi;
+        totalTaxiFare += parseInt(item.taxiFare.replace(/[^0-9]/g, '')) || 5000;
+
+        const row = document.createElement('div');
+        row.className = "bg-white p-3 rounded-lg border border-slate-200 flex items-center justify-between shadow-sm text-xs";
+        row.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="w-5 h-5 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-[10px] shrink-0">${idx + 1}</span>
+            <div>
+              <div class="font-bold text-slate-800">${item.name}</div>
+              <div class="text-[10px] text-slate-500">${item.busInfo.split('(')[0]}</div>
+            </div>
+          </div>
+          <button onclick="togglePlannerItem('${item.id}')" class="text-slate-400 hover:text-red-500">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        `;
+        container.appendChild(row);
+      });
+
+      if(hasWarning) {
+        warningBox.classList.remove('hidden');
+      } else {
+        warningBox.classList.add('hidden');
+      }
+
+      const totalBusFare = plannerList.length * 1700; // 버스 기본요금 개략
+      updateCalc(totalBusTime, totalBusFare, totalTaxiTime, totalTaxiFare);
+      lucide.createIcons();
+    }
+
+    function updateCalc(bTime, bFare, tTime, tFare) {
+      document.getElementById('calc-bus-time').innerText = `약 ${bTime}분`;
+      document.getElementById('calc-bus-fare').innerText = `${bFare.toLocaleString()}원 / 인`;
+      document.getElementById('calc-taxi-time').innerText = `약 ${tTime}분`;
+      document.getElementById('calc-taxi-fare').innerText = `${tFare.toLocaleString()}원`;
+    }
+  </script>
+</body>
+</html>
