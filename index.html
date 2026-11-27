@@ -37,8 +37,29 @@
 
       <div class="flex items-center gap-2">
         <button id="btn-show-gateways" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-100 transition text-slate-700">
-          <i data-lucide="bus" class="w-4 h-4 text-blue-600"></i> 관문 교통 안내
+          <i data-lucide="bus" class="w-4 h-4 text-blue-600"></i> <span class="hidden sm:inline">관문 교통 안내</span>
         </button>
+
+        <!-- Auth Buttons (Logged Out State) -->
+        <div id="auth-guest-controls" class="flex items-center gap-1.5">
+          <button id="btn-open-login" class="px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50/70 text-blue-700 text-xs font-bold hover:bg-blue-100 transition">
+            로그인
+          </button>
+          <button id="btn-open-signup" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 shadow-sm transition">
+            회원가입
+          </button>
+        </div>
+
+        <!-- Auth Profile (Logged In State) -->
+        <div id="auth-user-controls" class="hidden flex items-center gap-2">
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold">
+            <i data-lucide="user-check" class="w-3.5 h-3.5 text-teal-600"></i>
+            <span id="header-user-name">여행자</span>님
+          </div>
+          <button id="btn-logout" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-100 transition">
+            로그아웃
+          </button>
+        </div>
       </div>
     </div>
   </header>
@@ -187,7 +208,10 @@
           <p class="text-xs text-slate-500 mt-1">원하는 관광지를 담으면 대중교통 vs 택시 이동 소요 시간과 요금을 자동으로 비교 계산해 드립니다.</p>
         </div>
         
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-save-planner" class="px-3.5 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-bold hover:bg-teal-700 shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="bookmark-check" class="w-3.5 h-3.5"></i> 내 계정에 일정 저장
+          </button>
           <button id="btn-clear-planner" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-100 text-slate-600 transition">
             초기화
           </button>
@@ -202,7 +226,7 @@
         <div class="md:col-span-7 bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
           <h4 class="font-bold text-sm text-slate-700 flex items-center justify-between">
             <span>내 일정 목록 (<span id="planner-count">0</span>개 선택)</span>
-            <span class="text-xs font-normal text-blue-600">카드 옆 ➕ 버튼으로 관광지를 담아보세요.</span>
+            <span id="planner-save-status" class="text-xs font-normal text-blue-600">카드 옆 ➕ 버튼으로 관광지를 담아보세요.</span>
           </h4>
 
           <div id="planner-items-container" class="space-y-3">
@@ -262,7 +286,7 @@
           </div>
 
           <button id="btn-kakaot-mock" class="w-full py-2.5 bg-yellow-400 hover:bg-yellow-500 text-slate-900 font-bold text-xs rounded-lg transition shadow flex items-center justify-center gap-2">
-            <span>🚕 카카오 T 예상 택시 호출 호출하기 (미러링)</span>
+            <span>🚕 카카오 T 예상 택시 호출하기 (미러링)</span>
           </button>
         </div>
       </div>
@@ -363,6 +387,127 @@
     </div>
   </div>
 
+  <!-- Modal: Login & Sign Up -->
+  <div id="modal-auth" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
+      <!-- Top Header -->
+      <div class="bg-gradient-to-r from-blue-900 to-teal-800 p-5 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center text-lg">🌊</div>
+          <div>
+            <h3 class="font-bold text-base leading-tight">동해시 투어 멤버십</h3>
+            <p class="text-[11px] text-blue-200">나만의 동해 여행 일정을 저장하고 관리하세요</p>
+          </div>
+        </div>
+        <button class="btn-close-modal text-blue-200 hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Auth Tabs -->
+      <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50 text-xs font-bold">
+        <button id="tab-login" class="py-3 text-blue-600 border-b-2 border-blue-600 bg-white transition">
+          로그인
+        </button>
+        <button id="tab-signup" class="py-3 text-slate-500 hover:text-slate-800 transition">
+          회원가입
+        </button>
+      </div>
+
+      <div class="p-6">
+        <!-- Alert Message Box -->
+        <div id="auth-message" class="hidden mb-4 p-3 rounded-lg text-xs font-medium"></div>
+
+        <!-- Login Form -->
+        <form id="form-login" class="space-y-4">
+          <div class="space-y-1.5">
+            <label for="login-email" class="block text-xs font-bold text-slate-700">이메일</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+              <input id="login-email" type="email" required placeholder="traveler@donghae.kr" class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="login-password" class="block text-xs font-bold text-slate-700">비밀번호</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+              <input id="login-password" type="password" required placeholder="비밀번호를 입력하세요" class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="login-remember" class="rounded text-blue-600 focus:ring-blue-500" checked>
+              <span>로그인 상태 유지</span>
+            </label>
+            <button type="button" id="btn-switch-to-signup" class="text-blue-600 font-semibold hover:underline">
+              아직 회원이 아니신가요?
+            </button>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg shadow transition">
+            로그인하기
+          </button>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="form-signup" class="space-y-3.5 hidden">
+          <div class="space-y-1">
+            <label for="signup-name" class="block text-xs font-bold text-slate-700">이름 (닉네임)</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+              <input id="signup-name" type="text" required placeholder="예: 동해바다러버" class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label for="signup-email" class="block text-xs font-bold text-slate-700">이메일</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+              <input id="signup-email" type="email" required placeholder="traveler@donghae.kr" class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label for="signup-password" class="block text-xs font-bold text-slate-700">비밀번호 (6자 이상)</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+              <input id="signup-password" type="password" minlength="6" required placeholder="6자 이상 입력" class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label for="signup-password-confirm" class="block text-xs font-bold text-slate-700">비밀번호 확인</label>
+            <div class="relative">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+              <input id="signup-password-confirm" type="password" minlength="6" required placeholder="비밀번호 재입력" class="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label for="signup-style" class="block text-xs font-bold text-slate-700">선호 여행 스타일</label>
+            <select id="signup-style" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-blue-600">
+              <option value="transit">🚌 시내버스·도보 뚜벅이 여행</option>
+              <option value="ocean">🌊 일출·해안 경관 감상</option>
+              <option value="nature">⛰️ 무릉계곡·숲 힐링 트레킹</option>
+              <option value="family">👨‍👩‍👧‍👦 가족 단위·동굴 체험 여행</option>
+            </select>
+          </div>
+
+          <label class="flex items-center gap-2 text-[11px] text-slate-600 pt-1 cursor-pointer">
+            <input type="checkbox" required class="rounded text-blue-600 focus:ring-blue-500">
+            <span>서비스 이용약관 및 개인정보 처리방침에 동의합니다.</span>
+          </label>
+
+          <button type="submit" class="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-lg shadow transition">
+            가입 완료하기
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- JavaScript Logic -->
   <script>
     // Spots Data
@@ -379,7 +524,7 @@
         hubAccess: '동해역에서 버스로 15분 소요',
         taxiFare: '약 7,500원',
         transitEase: '우수 (정류장 도보 3분)',
-        desc: '애국가 첫 소름 돋는 일출 배경이자 전설을 간직한 기암괴석 촛대바위와 해상 출렁다리.',
+        desc: '애국가 첫 소절의 일출 배경이자 전설을 간직한 기암괴석 촛대바위와 해상 출렁다리.',
         warning: null,
         timeBus: 25,
         timeTaxi: 15
@@ -476,11 +621,210 @@
     let currentModeFilter = 'all';
     let plannerList = [];
 
+    // Auth Storage Keys
+    const USERS_STORAGE_KEY = 'donghae_tour_users';
+    const SESSION_STORAGE_KEY = 'donghae_tour_current_user';
+
+    function getStoredUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(USERS_STORAGE_KEY)) || [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveStoredUsers(users) {
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
+    }
+
+    function getCurrentUser() {
+      try {
+        return JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY)) ||
+               JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setCurrentUser(user, remember = true) {
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      sessionStorage.removeItem(SESSION_STORAGE_KEY);
+      if (user) {
+        const storage = remember ? localStorage : sessionStorage;
+        storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(user));
+      }
+      updateAuthUI();
+    }
+
+    function showAuthMessage(text, isError = false) {
+      const box = document.getElementById('auth-message');
+      box.textContent = text;
+      box.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border', 'border-red-200', 'bg-teal-50', 'text-teal-800', 'border-teal-200');
+      if (isError) {
+        box.classList.add('bg-red-50', 'text-red-700', 'border', 'border-red-200');
+      } else {
+        box.classList.add('bg-teal-50', 'text-teal-800', 'border', 'border-teal-200');
+      }
+    }
+
+    function hideAuthMessage() {
+      document.getElementById('auth-message').classList.add('hidden');
+    }
+
+    function openAuthModal(mode = 'login') {
+      hideAuthMessage();
+      switchAuthTab(mode);
+      document.getElementById('modal-auth').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function switchAuthTab(mode) {
+      const tabLogin = document.getElementById('tab-login');
+      const tabSignup = document.getElementById('tab-signup');
+      const formLogin = document.getElementById('form-login');
+      const formSignup = document.getElementById('form-signup');
+      hideAuthMessage();
+
+      if (mode === 'login') {
+        tabLogin.className = 'py-3 text-blue-600 border-b-2 border-blue-600 bg-white transition';
+        tabSignup.className = 'py-3 text-slate-500 hover:text-slate-800 transition';
+        formLogin.classList.remove('hidden');
+        formSignup.classList.add('hidden');
+      } else {
+        tabSignup.className = 'py-3 text-teal-700 border-b-2 border-teal-600 bg-white transition';
+        tabLogin.className = 'py-3 text-slate-500 hover:text-slate-800 transition';
+        formSignup.classList.remove('hidden');
+        formLogin.classList.add('hidden');
+      }
+    }
+
+    function updateAuthUI() {
+      const user = getCurrentUser();
+      const guestControls = document.getElementById('auth-guest-controls');
+      const userControls = document.getElementById('auth-user-controls');
+      const saveStatus = document.getElementById('planner-save-status');
+
+      if (user) {
+        guestControls.classList.add('hidden');
+        userControls.classList.remove('hidden');
+        document.getElementById('header-user-name').textContent = user.name;
+
+        // Restore saved itinerary for this user if available
+        const users = getStoredUsers();
+        const found = users.find(u => u.email === user.email);
+        if (found && Array.isArray(found.savedPlanner) && found.savedPlanner.length > 0) {
+          plannerList = found.savedPlanner
+            .map(id => spotsData.find(s => s.id === id))
+            .filter(Boolean);
+          saveStatus.textContent = `${user.name}님의 저장된 일정을 불러왔습니다.`;
+        } else {
+          saveStatus.textContent = `${user.name}님, 담은 일정을 계정에 저장할 수 있습니다.`;
+        }
+      } else {
+        guestControls.classList.remove('hidden');
+        userControls.classList.add('hidden');
+        saveStatus.textContent = '카드 옆 ➕ 버튼으로 관광지를 담아보세요.';
+      }
+      renderSpotCards();
+      renderPlanner();
+    }
+
     // Initialize Page
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       renderMapSpots();
       renderSpotCards();
+      updateAuthUI();
+
+      // Auth Modal Controls
+      document.getElementById('btn-open-login').addEventListener('click', () => openAuthModal('login'));
+      document.getElementById('btn-open-signup').addEventListener('click', () => openAuthModal('signup'));
+      document.getElementById('tab-login').addEventListener('click', () => switchAuthTab('login'));
+      document.getElementById('tab-signup').addEventListener('click', () => switchAuthTab('signup'));
+      document.getElementById('btn-switch-to-signup').addEventListener('click', () => switchAuthTab('signup'));
+
+      // Sign Up Submit
+      document.getElementById('form-signup').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('signup-name').value.trim();
+        const email = document.getElementById('signup-email').value.trim().toLowerCase();
+        const password = document.getElementById('signup-password').value;
+        const confirm = document.getElementById('signup-password-confirm').value;
+        const style = document.getElementById('signup-style').value;
+
+        if (password !== confirm) {
+          showAuthMessage('비밀번호와 비밀번호 확인이 일치하지 않습니다.', true);
+          return;
+        }
+
+        const users = getStoredUsers();
+        if (users.some(u => u.email === email)) {
+          showAuthMessage('이미 가입된 이메일 주소입니다. 로그인해 주세요.', true);
+          return;
+        }
+
+        const newUser = {
+          name,
+          email,
+          password,
+          style,
+          savedPlanner: plannerList.map(item => item.id),
+          createdAt: new Date().toISOString()
+        };
+        users.push(newUser);
+        saveStoredUsers(users);
+
+        setCurrentUser({ name: newUser.name, email: newUser.email, style: newUser.style }, true);
+        e.target.reset();
+        document.getElementById('modal-auth').classList.add('hidden');
+        alert(`${name}님, 동해시 투어 멤버십 가입을 환영합니다!`);
+      });
+
+      // Login Submit
+      document.getElementById('form-login').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value.trim().toLowerCase();
+        const password = document.getElementById('login-password').value;
+        const remember = document.getElementById('login-remember').checked;
+
+        const users = getStoredUsers();
+        const user = users.find(u => u.email === email && u.password === password);
+
+        if (!user) {
+          showAuthMessage('이메일 또는 비밀번호가 올바르지 않습니다.', true);
+          return;
+        }
+
+        setCurrentUser({ name: user.name, email: user.email, style: user.style }, remember);
+        e.target.reset();
+        document.getElementById('modal-auth').classList.add('hidden');
+      });
+
+      // Logout
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        setCurrentUser(null);
+        alert('로그아웃되었습니다.');
+      });
+
+      // Save Planner to Logged-in Account
+      document.getElementById('btn-save-planner').addEventListener('click', () => {
+        const currentUser = getCurrentUser();
+        if (!currentUser) {
+          openAuthModal('login');
+          showAuthMessage('일정을 계정에 저장하려면 먼저 로그인해 주세요.', false);
+          return;
+        }
+
+        const users = getStoredUsers();
+        const idx = users.findIndex(u => u.email === currentUser.email);
+        if (idx > -1) {
+          users[idx].savedPlanner = plannerList.map(item => item.id);
+          saveStoredUsers(users);
+          document.getElementById('planner-save-status').textContent =
+            `${currentUser.name}님의 계정에 일정(${plannerList.length}곳)이 저장되었습니다.`;
+          alert(`${currentUser.name}님의 계정에 현재 여행 일정이 저장되었습니다.`);
+        }
+      });
 
       // Filter Handlers
       document.querySelectorAll('.filter-cat-btn').forEach(btn => {
@@ -523,6 +867,7 @@
         btn.addEventListener('click', () => {
           document.getElementById('modal-gateway').classList.add('hidden');
           document.getElementById('modal-share').classList.add('hidden');
+          document.getElementById('modal-auth').classList.add('hidden');
         });
       });
 
@@ -536,6 +881,7 @@
 
       document.getElementById('btn-clear-planner').addEventListener('click', () => {
         plannerList = [];
+        renderSpotCards();
         renderPlanner();
       });
 
@@ -710,7 +1056,7 @@
         warningBox.classList.add('hidden');
       }
 
-      const totalBusFare = plannerList.length * 1700; // 버스 기본요금 개략
+      const totalBusFare = plannerList.length * 1700;
       updateCalc(totalBusTime, totalBusFare, totalTaxiTime, totalTaxiFare);
       lucide.createIcons();
     }
