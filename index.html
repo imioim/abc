@@ -398,6 +398,16 @@
           </div>
 
           <div class="space-y-1.5">
+            <label for="signup-phone" class="text-xs font-bold text-slate-700">전화번호</label>
+            <div class="relative">
+              <i data-lucide="phone" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="signup-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-1234-5678" maxlength="13"
+                class="w-full pl-9 pr-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <p class="field-error hidden text-[11px] text-red-500" data-for="signup-phone"></p>
+          </div>
+
+          <div class="space-y-1.5">
             <label for="signup-password" class="text-xs font-bold text-slate-700">비밀번호</label>
             <div class="relative">
               <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -1059,6 +1069,16 @@
     }
 
     const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    // 휴대전화: 010·011·016·017·018·019, 가운데 3~4자리 + 끝 4자리
+    const PHONE_RE = /^01[016789]-\d{3,4}-\d{4}$/;
+
+    function formatPhone(value) {
+      const d = value.replace(/\D/g, '').slice(0, 11);
+      if (d.length < 4) return d;
+      if (d.length < 8) return `${d.slice(0, 3)}-${d.slice(3)}`;
+      if (d.length === 10) return `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+      return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+    }
     function checkPwRules(pw) {
       return { len: pw.length >= 8, alpha: /[A-Za-z]/.test(pw), num: /[0-9]/.test(pw) };
     }
@@ -1089,6 +1109,11 @@
         btn.addEventListener('click', () => showToast(`${btn.dataset.provider} 로그인은 서버 연동 후 사용할 수 있습니다.`));
       });
       document.getElementById('btn-find-pw').addEventListener('click', () => showToast('비밀번호 찾기는 서버 연동 후 사용할 수 있습니다.'));
+
+      // 전화번호 입력 시 숫자만 남기고 하이픈 자동 삽입 (010-1234-5678)
+      document.getElementById('signup-phone').addEventListener('input', (e) => {
+        e.target.value = formatPhone(e.target.value);
+      });
 
       // 비밀번호 규칙 실시간 표시
       document.getElementById('signup-password').addEventListener('input', (e) => {
@@ -1143,6 +1168,7 @@
         clearErrors(form);
         const name = document.getElementById('signup-name').value.trim();
         const email = document.getElementById('signup-email').value.trim().toLowerCase();
+        const phone = formatPhone(document.getElementById('signup-phone').value);
         const pw = document.getElementById('signup-password').value;
         const pw2 = document.getElementById('signup-password2').value;
         const style = form.querySelector('input[name="signup-style"]:checked')?.value || 'transit';
@@ -1153,6 +1179,8 @@
         if (name.length < 2) { setFieldError('signup-name', '이름을 2자 이상 입력해 주세요.'); valid = false; }
         if (!EMAIL_RE.test(email)) { setFieldError('signup-email', '올바른 이메일 주소를 입력해 주세요.'); valid = false; }
         else if (AuthStore.findUser(email)) { setFieldError('signup-email', '이미 가입된 이메일입니다.'); valid = false; }
+        if (!phone) { setFieldError('signup-phone', '전화번호를 입력해 주세요.'); valid = false; }
+        else if (!PHONE_RE.test(phone)) { setFieldError('signup-phone', '올바른 휴대전화 번호를 입력해 주세요. (예: 010-1234-5678)'); valid = false; }
         const r = checkPwRules(pw);
         if (!(r.len && r.alpha && r.num)) { setFieldError('signup-password', '비밀번호는 영문과 숫자를 포함해 8자 이상이어야 합니다.'); valid = false; }
         if (!pw2) { setFieldError('signup-password2', '비밀번호를 한 번 더 입력해 주세요.'); valid = false; }
@@ -1162,7 +1190,7 @@
 
         const salt = makeSalt();
         const user = {
-          name, email, salt,
+          name, email, phone, salt,
           hash: await hashPassword(pw, salt),
           travelStyle: style,
           marketing,
